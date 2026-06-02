@@ -1,0 +1,41 @@
+@baseUrl = http://localhost:8080
+@adminEmail = admin@qumra.local
+@adminPassword = admin12345
+
+### Login admin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{adminPassword}}"
+}
+
+### Me
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### Logout and revoke current token
+POST {{baseUrl}}/api/auth/logout
+Authorization: Bearer {{token}}
+
+### Protected admin settings
+GET {{baseUrl}}/api/admin/settings
+Authorization: Bearer {{token}}
+
+### Public checkout
+POST {{baseUrl}}/api/public/orders
+Content-Type: application/json
+
+{
+  "customerName": "Barka",
+  "customerWhatsapp": "6281234567890",
+  "address": "Jakarta",
+  "notes": "",
+  "items": [
+    {
+      "productId": "replace-with-product-id",
+      "quantity": 2
+    }
+  ]
+}

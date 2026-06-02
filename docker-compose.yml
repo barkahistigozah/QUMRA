@@ -1,0 +1,68 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: qumra-postgres
+    environment:
+      POSTGRES_DB: qumra
+      POSTGRES_USER: qumra
+      POSTGRES_PASSWORD: qumra_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - qumra-postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qumra -d qumra"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    image: golang:1.26-alpine
+    container_name: qumra-backend
+    working_dir: /app/backend
+    command: sh -c "go mod download && go run ./cmd/api"
+    environment:
+      APP_ENV: development
+      API_PORT: 8080
+      FRONTEND_ORIGIN: http://localhost:5173
+      AUTH_TOKEN_SECRET: development-auth-secret-change-me
+      DATABASE_URL: postgres://qumra:qumra_dev_password@postgres:5432/qumra?sslmode=disable
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/app
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+
+  migrate:
+    image: golang:1.26-alpine
+    container_name: qumra-migrate
+    working_dir: /app
+    command: sh -c "go run github.com/pressly/goose/v3/cmd/goose@latest -dir db/migrations postgres \"$${DATABASE_URL}\" up"
+    environment:
+      DATABASE_URL: postgres://qumra:qumra_dev_password@postgres:5432/qumra?sslmode=disable
+    volumes:
+      - .:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    image: oven/bun:1.3.14-alpine
+    container_name: qumra-frontend
+    working_dir: /app/frontend
+    command: sh -c "bun install && bun run dev --host 0.0.0.0"
+    environment:
+      VITE_API_BASE_URL: http://localhost:8080
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+    depends_on:
+      - backend
+
+volumes:
+  qumra-postgres-data:

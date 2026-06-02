@@ -1,0 +1,22 @@
+@api = http://localhost:8080
+
+### Liveness
+GET {{api}}/api/health
+
+### Readiness with database ping
+GET {{api}}/api/ready
+
+### Public store, without static QRIS payload
+GET {{api}}/api/public/store
+
+### Public products with pagination
+GET {{api}}/api/public/products?limit=20&offset=0
+
+### Public product detail
+GET {{api}}/api/public/products/qumra-house-blend
+
+### Public order status, intentionally minimal PII
+GET {{api}}/api/public/orders/QMR-TEST
+
+### Admin routes deny by default until Batch 3 auth is implemented
+GET {{api}}/api/admin/settings
